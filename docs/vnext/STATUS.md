@@ -1,20 +1,20 @@
 # Zakera vNext Status
 
-**Inventory snapshot date:** 2026-10-09
+**Inventory snapshot date:** 2026-12-19
 **Legacy baseline commit:** `f4849c256e7380b09b07e3c4c4a19d72fd4c0e49`
-**Current foundation commit:** `fea845c5e5f579a1a5ba3b76da32033318042c5c`
-**Working branch:** `codex/m1-characterize-agent-runs`
+**Current foundation commit:** `2e0ac0bba9b8d2fa2d9954e5b3908475daeb79bb`
+**Working branch:** `codex/project-continuity-layer`
 **Milestone:** M1 — Characterize useful behavior (in progress)
 
 This document is the machine-reviewable inventory of the repository surface that exists before vNext implementation. It records what is active, disconnected, unsafe, or unverified; it does not promise that the listed behavior works.
 
-The first M1 slice now records run lifecycle, failure, approval, ownership, cancellation, and artifact behavior in [`M1_CHARACTERIZATION.md`](M1_CHARACTERIZATION.md). M0 containment is merged; no isolated vNext implementation exists yet.
+The first M1 slice records run lifecycle, failure, approval, ownership, cancellation, and artifact behavior in [`M1_CHARACTERIZATION.md`](M1_CHARACTERIZATION.md). M0 containment and that first characterization slice are merged. The product boundary now treats Zakera as a project continuity layer above replaceable agent runtimes; no isolated vNext implementation exists yet.
 
 ## Status summary
 
 | Area | Verified snapshot | Disposition |
 | --- | --- | --- |
-| Product | Legacy chat/orchestration prototype | Replace with an open-source framework for owner-controlled personal agents |
+| Product | Legacy chat/orchestration prototype | Replace with an owner-governed project continuity and evidence layer above replaceable agent runtimes |
 | Backend | FastAPI; 12 mounted routers from 25 route modules | Characterize the useful run/event behavior; do not expand |
 | Frontend | Next.js App Router plus multiple duplicate component trees | Salvage interaction requirements, not implementation wholesale |
 | Persistence | SQLAlchemy startup `create_all()` plus inconsistent Alembic graph | New isolated vNext database and migration history |
@@ -228,6 +228,7 @@ Workflow parsing proves syntax, not GitHub Actions runtime semantics. The retain
 
 ## Next M1 actions
 
-1. Characterize rejection with multiple pending approvals, run-list ordering, and chat-route SSE translation.
-2. Review and freeze eight more evaluation inputs before implementing against them.
-3. Complete the salvage/replace record, then define the owner profile, project context, memory proposal, and isolated workspace contracts for M2.
+1. Define and test the portable project-bundle contract before adding a production runtime adapter.
+2. Define the normalized runtime adapter and deterministic test adapter for M2.
+3. Characterize rejection with multiple pending approvals only where the result informs the new approval contract.
+4. Review and freeze additional evaluation inputs for runtime portability, evidence quality, memory conflict, denied approval, cancellation, and failed verification.

@@ -1,44 +1,48 @@
 # Zakera vNext: Product and Delivery Plan
 
 **Status:** Accepted working direction
-**Updated:** 2026-10-09
-**Working branch:** `codex/zakera-vnext-foundation`
+**Updated:** 2026-12-19
+**Working branch:** `codex/project-continuity-layer`
 **Legacy baseline:** `f4849c256e7380b09b07e3c4c4a19d72fd4c0e49`
 
 ## 1. Decision
 
-Zakera vNext will be an **open-source framework for building and running a personal project operator**.
+Zakera vNext will be an **open-source project continuity and governance layer for personal agents**.
 
-Anyone should be able to use the framework for their own benefit. Each instance is designed around one owner: it will remember approved context about that owner's goals, preferences, decisions, projects, and unfinished work. Given an outcome, it will create a plan, work through safe steps, produce artifacts, verify observable results, and pause before consequential actions.
+Anyone should be able to operate the framework for their own benefit. Each instance is designed around one owner. Zakera preserves the owner's durable project record—outcomes, constraints, plans, evidence, decisions, artifacts, approvals, and reviewed memory—while replaceable runtimes perform model inference and tool execution.
 
 Zakera itself is not a hosted service and this project does not operate user instances. The project ships architecture, a reference implementation, extension contracts, and documentation. Users retain responsibility for their models, credentials, data, infrastructure, and enabled capabilities.
 
 This replaces the earlier proposal to make release readiness the product. Evidence-grounded release review remains useful as an evaluation case and possible project skill, but it is not Zakera's identity.
 
-The project will not attempt to match the breadth of a universal life assistant or autonomous software company. The first goal is one trustworthy, end-to-end personal project workflow.
+The project will not attempt to match the breadth of a universal life assistant, agent runtime, or autonomous software company. The first goal is one trustworthy, end-to-end personal project workflow whose record remains useful when its original runtime is unavailable.
+
+The detailed ownership boundary and its acceptance test are recorded in [ADR-001](vnext/ADR-001-project-continuity-boundary.md).
 
 ## 2. Product thesis
 
-**Promise:** Zakera remembers what matters, keeps your projects moving, and shows its work before anything important changes.
+**Promise:** Zakera keeps agent-assisted project work portable, evidence-backed, and under its owner's control.
 
 **Primary user:** a technical or creative person running their own Zakera instance across several ongoing projects. The framework is reusable by many people; personal context and authority never cross instance boundaries.
 
-**Core problem:** useful context, decisions, and unfinished work are scattered across chats, repositories, notes, and browser research. General assistants repeatedly reconstruct that context, while highly autonomous agents can act without enough visibility or control.
+**Core problem:** useful context, decisions, evidence, and unfinished work are scattered across chats, native agent sessions, repositories, notes, and browser research. Even self-hosted agents commonly make their own session and memory representation the continuity boundary. Owners need a durable project record that remains interpretable across runtimes.
 
-**Differentiator:** trusted continuity.
+**Differentiator:** owner-governed, runtime-independent project continuity.
 
 - **Personal:** the owner chooses what Zakera knows and remembers.
 - **Persistent:** projects and open loops survive beyond one chat.
 - **Capable:** Zakera performs bounded work, not only conversation.
 - **Inspectable:** plans, sources, tool activity, artifacts, failures, and uncertainty remain visible.
 - **Controlled:** access is explicit and consequential actions require exact approval.
+- **Portable:** projects can be exported and inspected without a native runtime session.
+- **Comparable:** multiple runtimes can be evaluated against the same outcome, context snapshot, and completion criteria.
 
 ## 3. Inspiration and boundaries
 
 | Inspiration | Principle to adopt | What not to copy yet |
 | --- | --- | --- |
 | Muse | Long-term goals, personal continuity, background progress, owner-controlled access | Universal consumer scope, payments, or secure-VM claims |
-| OpenClaw | User-owned state, local-first operation, replaceable models and tools, channel adapters | Large plugin marketplace, many channels, or unrestricted host tools |
+| OpenClaw | Reuse mature personal-agent execution, permission, channel, tool, and harness capabilities through an adapter | Reimplement its runtime, channel ecosystem, or native state model inside Zakera |
 | Instinct | Low-friction interaction and awareness of the owner's active work | Invisible computer control or broad life administration |
 | Devin | Durable task workspace, explicit planning, progress visibility, testing, and reviewable results | Developer-only identity, autonomy marketing, or parallel agent teams |
 
@@ -67,6 +71,7 @@ Zakera's product language must describe intended behavior separately from implem
 8. Request approval for any external write or difficult-to-reverse action.
 9. Produce a final artifact and concise project update.
 10. Propose memory changes for owner review; do not silently make durable personal inferences.
+11. Export the normalized project and run record independently of the runtime's native session.
 
 ### 4.3 Initial task classes
 
@@ -89,7 +94,9 @@ The first workflow is complete only when a user can:
 - cancel a running task;
 - recover an inspectable terminal state after failure;
 - review proposed memory changes; and
-- verify that no unapproved external write occurred.
+- verify that no unapproved external write occurred;
+- inspect an exported record without the original runtime; and
+- continue the project through a deterministic test adapter or another supported runtime without changing the canonical project schema.
 
 ## 5. MVP exclusions
 
@@ -118,7 +125,7 @@ The initial web interface has five surfaces:
 4. **Artifact review** — rendered output, files, verification, limitations, and download/copy actions.
 5. **Memory review** — proposed memories with accept, edit, reject, and forget controls.
 
-Conversation may support these tasks, but chat is not the primary data model. Runs, projects, artifacts, approvals, and memories are durable product objects.
+Conversation may support these tasks, but chat is not the primary data model. Projects, outcomes, claims, evidence, decisions, runs, artifacts, approvals, and reviewed memories are durable product objects.
 
 ## 7. Target architecture
 
@@ -130,7 +137,9 @@ Thin FastAPI application
   |-- project service
   |-- run application service
   |-- reviewable memory service
+  |-- evidence and decision service
   |-- artifact and verification service
+  |-- project bundle export/import
   |-- append-only run event stream (SSE)
   |-- capability and approval policy
   |-- agent runtime adapter
@@ -139,6 +148,7 @@ Thin FastAPI application
   `-- repositories
         |-- profile and project
         |-- run, step, and event
+        |-- claim, evidence, and decision
         |-- memory proposal and record
         |-- artifact and verification
         `-- grant, approval, and receipt
@@ -153,7 +163,7 @@ Thin FastAPI application
 | Persistence | New SQLAlchemy 2 metadata and Alembic history | The legacy migration graph is not a reliable foundation |
 | Initial database | SQLite | Appropriate for one local owner |
 | Events | Persisted events with SSE delivery | Supports observable progress and replay |
-| Runtime | Adapter boundary with one supported implementation | Avoids coupling product state to one SDK while preventing premature provider sprawl |
+| Runtime | Adapter boundary; OpenClaw is the first integration candidate | Reuses mature execution while keeping project state independent of one runtime |
 | Tools | Typed direct adapters first | Easier to authorize, validate, and test than arbitrary plugins |
 | Workspace | Isolated per-run directory with explicit allowed roots | Prevents the legacy unrestricted file boundary |
 | Artifacts | Files plus structured metadata | Keeps results useful outside the chat UI |
@@ -170,12 +180,17 @@ The core project will prove the local single-owner workflow first. PostgreSQL, d
 | `Run` | Outcome, context snapshot, plan version, status, and terminal result |
 | `RunStep` | Bounded unit of work with status and verification outcome |
 | `RunEvent` | Append-only public event for timeline and replay |
+| `Claim` | A project assertion with status, provenance, and freshness metadata |
+| `EvidenceReference` | A stable reference to the source or verification supporting a claim or decision |
+| `DecisionRecord` | An accepted project choice, its rationale, alternatives, and supporting evidence |
 | `Artifact` | Versioned file or structured result produced by a run |
 | `MemoryProposal` | Candidate durable context awaiting owner review |
 | `MemoryRecord` | Accepted memory with provenance, scope, and lifecycle controls |
 | `ToolGrant` | Capability and target scope allowed for a run |
 | `Approval` | Exact pending consequential action and owner decision |
 | `ActionReceipt` | Immutable result of an approved external action |
+| `RuntimeDescriptor` | Runtime identity, adapter version, capabilities, and relevant configuration provenance |
+| `ProjectBundle` | Versioned export manifest for portable project records and referenced artifacts |
 
 ### 7.3 Run lifecycle
 
@@ -301,18 +316,23 @@ The legacy application remains recoverable while vNext is built in isolation.
 - written salvage/replace decisions for each boundary; and
 - at least eight additional evaluation inputs reviewed before implementation tuning.
 
-### M2 — Isolated foundation
+### M2 — Portable project foundation
 
 - new vNext package and frontend route boundaries;
 - fresh schema and migration history;
-- owner profile, project, run, event, artifact, and memory-proposal records;
+- owner profile, project, outcome, run, event, claim, evidence, decision, artifact, and memory-proposal records;
+- versioned project-bundle export with round-trip contract tests;
+- runtime descriptor and adapter contract with a deterministic test adapter;
 - capability policy and isolated workspace contract; and
 - strict CI for the new paths.
 
-### M3 — Personal Project Run
+### M3 — Portable Project Run
 
 - one end-to-end workflow meeting the MVP completion gate;
 - persisted timeline and artifacts;
+- one supported execution adapter, with OpenClaw as the first candidate;
+- exported records that remain inspectable without the native runtime session;
+- continuation through a second or deterministic adapter without schema changes;
 - deterministic verification and evaluation results; and
 - no unapproved external writes.
 
@@ -347,11 +367,11 @@ Before presenting Zakera as runnable on its documentation website or public repo
 
 The following remain intentionally unresolved until their milestone:
 
-- the first supported runtime/model implementation;
+- whether the OpenClaw adapter spike satisfies the first supported runtime contract;
 - the isolation mechanism required before command execution;
 - the first external write action;
 - how the documentation website should present the local reference implementation;
 - the threshold for enabling durable background work; and
 - whether release-readiness evaluation becomes an optional skill or stays test-only.
 
-These decisions must be driven by the first complete workflow, not by feature parity with the inspiration products.
+These decisions must be driven by the first complete workflow, not by feature parity with the inspiration products. Runtime selection must not change Zakera's canonical project schema.
