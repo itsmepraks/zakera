@@ -1,5 +1,10 @@
 """Security boundaries for the isolated Zakera vNext package."""
 
+from .audit import (
+    SafeSecurityEvent,
+    SecurityEventCategory,
+    SecurityEventOutcome,
+)
 from .capabilities import (
     ActionApproval,
     ActionRequest,
@@ -82,6 +87,9 @@ __all__ = [
     "RecordDecryptionError",
     "RecordTooLarge",
     "RuntimeDisclosure",
+    "SafeSecurityEvent",
+    "SecurityEventCategory",
+    "SecurityEventOutcome",
     "SessionAuthenticationError",
     "WrappedProjectKeySet",
 ]
