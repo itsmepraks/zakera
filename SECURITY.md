@@ -66,9 +66,10 @@ Ordinary bugs, feature requests, and questions can use regular GitHub issues.
 
 ## Known limitations and accepted boundaries
 
-- Isolated vNext primitives now cover authenticated record encryption, wrapped project keys, an encrypted-record SQLite store, passphrase-protected exports, authenticated history, bounded disclosure, short-lived sessions, exact capability approval, and content-free security audit events.
+- Isolated vNext primitives now cover authenticated record encryption, OS-custodied root and signing keys, durable wrapped project keys, encrypted SQLite records and artifacts, verified backups and staged import, signed history checkpoints, rotation and crypto-deletion workflows, bounded disclosure, short-lived sessions, exact capability approval, content-free security audit events, and an authenticated encrypted-bundle API.
 - Those primitives are not wired into the legacy application and do not constitute a supported secure deployment.
-- Production operating-system key custody, signed external checkpoints, full artifact protection, recovery and rotation workflows, API authentication integration, import staging, and an independently assessed execution sandbox are not implemented.
+- Owner-authentication bootstrap, clean-machine recovery drills, multi-process checkpoint serialization, full product integration, and an independently assessed execution sandbox are not implemented.
+- The Docker adapter is disabled and has not passed a live conformance run. Its presence is not a sandbox-security claim.
 - The portable bundle contract itself is validated plaintext. It is protected only when a caller deliberately places its canonical bytes inside the encrypted store or passphrase-export envelope.
 - Full-database or disk encryption may be used as defense in depth, but it does not replace application-level encryption and key separation.
 - Multi-user, hosted, unrestricted execution, and autonomous external-write deployments are unsupported and require a new threat-model review.

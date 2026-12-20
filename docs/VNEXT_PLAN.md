@@ -22,9 +22,9 @@ The security boundary, attacker limits, encryption design, and verification gate
 
 ### Implementation checkpoint
 
-The isolated `src/vnext` package now implements and negatively tests the first security primitives: authenticated record encryption, independently wrapped project keys, encrypted SQLite records, authenticated history with externally anchored head verification, Argon2id passphrase exports, bounded disclosure plans, short-lived owner sessions, deny-by-default capabilities, exact one-use approvals, and content-free audit events.
+The isolated `src/vnext` package now implements and negatively tests authenticated record encryption, OS-custodied root and signing keys, durable wrapped project keys, encrypted SQLite records and artifacts, signed external checkpoints, Argon2id backups, staged import, rotation and crypto-deletion workflows, bounded disclosure plans, short-lived owner sessions, deny-by-default capabilities, exact one-use approvals, content-free audit events, and an authenticated encrypted-bundle API.
 
-This is foundation code, not a secure application release. The next gate is production operating-system key custody, owner-signed checkpoints, encrypted artifacts, staged imports, rotation and recovery drills, thin-API integration, and an independently reviewed workspace sandbox. Arbitrary command execution remains unsupported until that last boundary exists.
+This is foundation code, not a secure application release. The next gate is owner-authentication bootstrap, clean-machine recovery, integration into one deterministic project run, and independent validation of the fail-closed Docker adapter. Arbitrary command execution remains unsupported until the live containment and review gates pass.
 
 ## 2. Product thesis
 

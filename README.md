@@ -60,16 +60,16 @@ Zakera is an independent personal project and is not affiliated with these produ
 | Run, step, event, and approval concepts | Present; retained as material to characterize |
 | Unsafe code and unrestricted file tools | Disabled by default in the legacy prototype |
 | Authenticated record encryption | Implemented as an isolated vNext primitive |
-| Wrapped project encryption and integrity keys | Implemented with a test key provider; OS key custody is pending |
-| Encrypted SQLite records and passphrase exports | Implemented as isolated primitives; application integration is pending |
-| Tamper-evident history | HMAC chain implemented; externally signed checkpoints are pending |
+| Wrapped project encryption and integrity keys | Durable wrapped-key repository and fail-closed OS credential-store adapter implemented |
+| Encrypted records, artifacts, backups, and imports | Implemented with rotation, staged restore, and crypto-deletion workflows |
+| Tamper-evident history | HMAC chain plus Ed25519-signed OS-anchored checkpoints implemented |
 | Runtime disclosure and capability policy | Contracts and negative tests implemented; no production adapter yet |
-| Owner sessions | Short-lived local session primitive implemented; API integration is pending |
+| Owner sessions and thin API | Encrypted bundle read/write slice implemented; owner-authentication bootstrap is pending |
 | Personal profile and project context | Planned |
 | Reviewable long-term memory | Planned |
 | Durable background execution | Planned |
 | Browser, desktop, messaging, or voice control | Not implemented |
-| Secure execution sandbox | Not implemented |
+| Secure execution sandbox | Fail-closed Docker adapter implemented; live conformance and independent review pending, execution disabled |
 | Verified local installation | Planned; the legacy setup is not endorsed yet |
 | Zakera-operated hosted service | Not planned; users own and operate their instances |
 
@@ -107,7 +107,7 @@ The current direction keeps Next.js and a thin FastAPI service, introduces a fre
 
 See the [vNext product and delivery plan](docs/VNEXT_PLAN.md), the [project continuity boundary](docs/vnext/ADR-001-project-continuity-boundary.md), and the [verified repository status](docs/vnext/STATUS.md) for detailed boundaries and milestones.
 
-Security is an explicit product boundary, not an “unhackable” claim. The [vNext security envelope](docs/vnext/ADR-002-security-envelope.md) defines application-level encryption, external key custody, tamper evidence, runtime disclosure controls, encrypted export, recovery, and failure-closed behavior. Several isolated primitives now have negative tests, but production key custody, signed checkpoints, API integration, recovery drills, and a real execution sandbox remain required before any security or production-readiness claim.
+Security is an explicit product boundary, not an “unhackable” claim. The [vNext security envelope](docs/vnext/ADR-002-security-envelope.md) defines application-level encryption, external key custody, tamper evidence, runtime disclosure controls, encrypted export, recovery, and failure-closed behavior. The isolated package now implements those foundation primitives and a thin encrypted API slice. Clean-machine recovery drills, owner-authentication bootstrap, live sandbox conformance, independent assessment, and end-to-end product integration remain required before any production-readiness claim. See the [security operations contract](docs/vnext/SECURITY_OPERATIONS.md).
 
 ## Roadmap
 

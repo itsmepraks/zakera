@@ -8,7 +8,7 @@
 
 This document is the machine-reviewable inventory of the repository surface that exists before vNext implementation. It records what is active, disconnected, unsafe, or unverified; it does not promise that the listed behavior works.
 
-The first M1 slice records run lifecycle, failure, approval, ownership, cancellation, and artifact behavior in [`M1_CHARACTERIZATION.md`](M1_CHARACTERIZATION.md). M0 containment and that first characterization slice are merged. This branch adds an isolated secure portable-project foundation: authenticated encryption, wrapped project keys, encrypted SQLite records, authenticated history, passphrase exports, disclosure controls, local owner sessions, a capability gate, and safe audit events. These are tested primitives, not an integrated or production-ready application. Production key custody, signed checkpoints, recovery drills, API integration, artifact protection, import staging, and real execution isolation remain open.
+The first M1 slice records run lifecycle, failure, approval, ownership, cancellation, and artifact behavior in [`M1_CHARACTERIZATION.md`](M1_CHARACTERIZATION.md). M0 containment and that first characterization slice are merged. This branch now adds an isolated secure portable-project foundation and one thin API path: OS root and signing key custody, durable wrapped project keys, encrypted records and artifacts, signed history, verified backups, staged import, rotation, crypto-deletion, disclosure controls, local owner sessions, capability approval, safe audit events, and encrypted bundle read/write. These are tested pre-alpha primitives, not a production-ready application. Owner-authentication bootstrap, clean-machine recovery, runtime integration, and independently verified execution isolation remain open.
 
 ## Status summary
 
@@ -228,9 +228,8 @@ Workflow parsing proves syntax, not GitHub Actions runtime semantics. The retain
 
 ## Next M1 actions
 
-1. Implement a production operating-system key provider and durable wrapped-key repository.
-2. Anchor integrity checkpoints with an owner signing key outside mutable project storage.
-3. Add encrypted artifact storage, staged import, interrupted rotation, recovery, and crypto-deletion drills.
-4. Integrate owner sessions, disclosure, capability approval, and safe audit events into the thin vNext API.
-5. Select and independently test a real workspace isolation boundary before enabling command execution.
-6. Add evaluation inputs for encryption failure, tamper, rollback, disclosure, memory conflict, denied approval, cancellation, and failed verification.
+1. Add an explicit local owner-authentication bootstrap without exposing key material or a remote registration surface.
+2. Exercise backup recovery and key loss from a clean temporary instance and document the operator drill.
+3. Integrate signed event checkpoints, disclosure, capability approval, and safe audit events into the first deterministic project run.
+4. Run Docker containment probes with a reviewed digest-pinned image and commission an independent sandbox assessment before enabling execution.
+5. Add evaluation inputs for encryption failure, tamper, rollback, disclosure, memory conflict, denied approval, cancellation, and failed verification.
