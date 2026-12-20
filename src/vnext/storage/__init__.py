@@ -11,6 +11,11 @@ from .portable_backup import (
     PortableBundleVault,
     StagedProjectBundle,
 )
+from .wrapped_keys import (
+    SqliteWrappedKeyRepository,
+    WrappedKeyNotFound,
+    WrappedProjectKeyProvider,
+)
 
 __all__ = [
     "EncryptedArtifactCorrupt",
@@ -21,4 +26,7 @@ __all__ = [
     "PortableBundleImportError",
     "PortableBundleVault",
     "StagedProjectBundle",
+    "SqliteWrappedKeyRepository",
+    "WrappedKeyNotFound",
+    "WrappedProjectKeyProvider",
 ]
