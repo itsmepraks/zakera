@@ -5,7 +5,11 @@ from .encrypted_artifacts import (
     EncryptedArtifactNotFound,
     EncryptedArtifactStore,
 )
-from .encrypted_sqlite import EncryptedRecordNotFound, EncryptedSqliteRecordStore
+from .encrypted_sqlite import (
+    EncryptedRecordNotFound,
+    EncryptedRotationError,
+    EncryptedSqliteRecordStore,
+)
 from .portable_backup import (
     PortableBundleImportError,
     PortableBundleVault,
@@ -22,6 +26,7 @@ __all__ = [
     "EncryptedArtifactNotFound",
     "EncryptedArtifactStore",
     "EncryptedRecordNotFound",
+    "EncryptedRotationError",
     "EncryptedSqliteRecordStore",
     "PortableBundleImportError",
     "PortableBundleVault",

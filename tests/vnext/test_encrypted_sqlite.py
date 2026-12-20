@@ -10,6 +10,7 @@ from src.vnext.security.testing import InMemoryKeyProvider
 from src.vnext.storage.encrypted_sqlite import (
     EncryptedRecordCorrupt,
     EncryptedRecordNotFound,
+    EncryptedRotationError,
     EncryptedSqliteRecordStore,
 )
 
@@ -18,12 +19,20 @@ OWNER_ID = "22222222-2222-4222-8222-222222222222"
 PROJECT_ID = "33333333-3333-4333-8333-333333333333"
 RECORD_ID = "77777777-7777-4777-8777-777777777777"
 KEY_REF = KeyRef("44444444-4444-4444-8444-444444444444", 1)
+NEW_KEY_REF = KeyRef("55555555-5555-4555-8555-555555555555", 2)
 PLAINTEXT = b'{"title":"private launch","goal":"do not leak this phrase"}'
 
 
 def create_store(path: Path) -> EncryptedSqliteRecordStore:
     provider = InMemoryKeyProvider()
     provider.add_key(KEY_REF, AESGCM.generate_key(bit_length=256))
+    return EncryptedSqliteRecordStore(path, AesGcmRecordCipher(provider))
+
+
+def create_rotatable_store(path: Path) -> EncryptedSqliteRecordStore:
+    provider = InMemoryKeyProvider()
+    provider.add_key(KEY_REF, AESGCM.generate_key(bit_length=256))
+    provider.add_key(NEW_KEY_REF, AESGCM.generate_key(bit_length=256))
     return EncryptedSqliteRecordStore(path, AesGcmRecordCipher(provider))
 
 
@@ -91,6 +100,56 @@ def test_missing_and_deleted_records_do_not_return_plaintext(tmp_path: Path) -> 
 
     with pytest.raises(EncryptedRecordNotFound):
         store.get(context())
+
+
+def test_project_rotation_reencrypts_records_with_the_new_key(tmp_path: Path) -> None:
+    database_path = tmp_path / "zakera.db"
+    store = create_rotatable_store(database_path)
+    first = context()
+    second = first.model_copy(
+        update={"record_id": "88888888-8888-4888-8888-888888888888"}
+    )
+    store.put(b"one", first, KEY_REF)
+    store.put(b"two", second, KEY_REF)
+
+    assert store.rotate_project(OWNER_ID, PROJECT_ID, NEW_KEY_REF) == 2
+
+    assert store.get(first) == b"one"
+    assert store.get(second) == b"two"
+    with sqlite3.connect(database_path) as connection:
+        versions = connection.execute(
+            "SELECT DISTINCT key_version FROM encrypted_records"
+        ).fetchall()
+    assert versions == [(2,)]
+
+
+def test_interrupted_rotation_rolls_back_every_record(tmp_path: Path) -> None:
+    database_path = tmp_path / "zakera.db"
+    store = create_rotatable_store(database_path)
+    first = context()
+    second = first.model_copy(
+        update={"record_id": "88888888-8888-4888-8888-888888888888"}
+    )
+    store.put(b"one", first, KEY_REF)
+    store.put(b"two", second, KEY_REF)
+    with sqlite3.connect(database_path) as connection:
+        connection.execute(
+            """
+            UPDATE encrypted_records SET envelope_json = ?
+            WHERE record_id = ?
+            """,
+            (b"invalid", second.record_id),
+        )
+
+    with pytest.raises(EncryptedRotationError, match="rolled back"):
+        store.rotate_project(OWNER_ID, PROJECT_ID, NEW_KEY_REF)
+
+    with sqlite3.connect(database_path) as connection:
+        versions = connection.execute(
+            "SELECT record_id, key_version FROM encrypted_records ORDER BY record_id"
+        ).fetchall()
+    assert versions == [(first.record_id, 1), (second.record_id, 1)]
+    assert store.get(first) == b"one"
 
     store.put(PLAINTEXT, context(), KEY_REF)
     assert store.delete(context()) is True

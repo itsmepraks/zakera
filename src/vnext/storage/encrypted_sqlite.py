@@ -32,6 +32,10 @@ class EncryptedRecordCorrupt(EncryptedStorageError):
     """Raised when durable ciphertext or routing metadata is invalid."""
 
 
+class EncryptedRotationError(EncryptedStorageError):
+    """Raised when transactional record rotation cannot complete."""
+
+
 class EncryptedSqliteRecordStore:
     """Persist protected record bodies only as authenticated ciphertext."""
 
@@ -132,6 +136,57 @@ class EncryptedSqliteRecordStore:
                 ),
             )
         return cursor.rowcount == 1
+
+    def rotate_project(
+        self,
+        owner_scope_id: str,
+        project_id: str,
+        new_key_ref: KeyRef,
+    ) -> int:
+        """Re-encrypt every project record in one rollback-safe SQLite transaction."""
+
+        try:
+            with self._connect() as connection:
+                rows = connection.execute(
+                    """
+                    SELECT record_type, record_id, schema_version, envelope_json
+                    FROM encrypted_records
+                    WHERE owner_scope_id = ? AND project_id = ?
+                    ORDER BY record_type, record_id
+                    """,
+                    (owner_scope_id, project_id),
+                ).fetchall()
+                for record_type, record_id, schema_version, serialized in rows:
+                    context = RecordContext(
+                        owner_scope_id=owner_scope_id,
+                        project_id=project_id,
+                        record_type=record_type,
+                        record_id=record_id,
+                        schema_version=schema_version,
+                    )
+                    envelope = EncryptedRecord.model_validate_json(serialized)
+                    plaintext = self._cipher.decrypt(envelope, context)
+                    rotated = self._cipher.encrypt(plaintext, context, new_key_ref)
+                    connection.execute(
+                        """
+                        UPDATE encrypted_records
+                        SET key_id = ?, key_version = ?, envelope_json = ?
+                        WHERE owner_scope_id = ? AND project_id = ?
+                          AND record_type = ? AND record_id = ?
+                        """,
+                        (
+                            new_key_ref.key_id,
+                            new_key_ref.key_version,
+                            canonical_json_bytes(rotated.model_dump(mode="json")),
+                            owner_scope_id,
+                            project_id,
+                            record_type,
+                            record_id,
+                        ),
+                    )
+                return len(rows)
+        except (ValidationError, SecurityEnvelopeError, ValueError, sqlite3.Error) as exc:
+            raise EncryptedRotationError("project key rotation failed and was rolled back") from exc
 
     def _prepare_parent(self) -> None:
         self._database_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
