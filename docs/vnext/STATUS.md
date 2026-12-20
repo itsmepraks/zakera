@@ -1,25 +1,25 @@
 # Zakera vNext Status
 
-**Inventory snapshot date:** 2026-10-09
+**Inventory snapshot date:** 2026-12-19
 **Legacy baseline commit:** `f4849c256e7380b09b07e3c4c4a19d72fd4c0e49`
-**Current foundation commit:** `fea845c5e5f579a1a5ba3b76da32033318042c5c`
-**Working branch:** `codex/m1-characterize-agent-runs`
+**Current foundation:** this working branch; use Git history for the exact revision
+**Working branch:** `codex/project-continuity-layer`
 **Milestone:** M1 — Characterize useful behavior (in progress)
 
 This document is the machine-reviewable inventory of the repository surface that exists before vNext implementation. It records what is active, disconnected, unsafe, or unverified; it does not promise that the listed behavior works.
 
-The first M1 slice now records run lifecycle, failure, approval, ownership, cancellation, and artifact behavior in [`M1_CHARACTERIZATION.md`](M1_CHARACTERIZATION.md). M0 containment is merged; no isolated vNext implementation exists yet.
+The first M1 slice records run lifecycle, failure, approval, ownership, cancellation, and artifact behavior in [`M1_CHARACTERIZATION.md`](M1_CHARACTERIZATION.md). M0 containment and that first characterization slice are merged. This branch now adds an isolated secure portable-project foundation and one thin API path: OS root and signing key custody, durable wrapped project keys, encrypted records and artifacts, signed history, verified backups, staged import, rotation, crypto-deletion, disclosure controls, local owner sessions, capability approval, safe audit events, and encrypted bundle read/write. These are tested pre-alpha primitives, not a production-ready application. Owner-authentication bootstrap, clean-machine recovery, runtime integration, and independently verified execution isolation remain open.
 
 ## Status summary
 
 | Area | Verified snapshot | Disposition |
 | --- | --- | --- |
-| Product | Legacy chat/orchestration prototype | Replace with an open-source framework for owner-controlled personal agents |
+| Product | Legacy chat/orchestration prototype | Replace with an owner-governed project continuity and evidence layer above replaceable agent runtimes |
 | Backend | FastAPI; 12 mounted routers from 25 route modules | Characterize the useful run/event behavior; do not expand |
 | Frontend | Next.js App Router plus multiple duplicate component trees | Salvage interaction requirements, not implementation wholesale |
 | Persistence | SQLAlchemy startup `create_all()` plus inconsistent Alembic graph | New isolated vNext database and migration history |
 | Tools | Six auto-discovered built-ins, including unsafe execution/file access | Unsafe legacy tools are disabled by default; vNext uses an allowlist |
-| CI/CD | Ten workflow files existed at baseline; four remain on this branch | One temporary characterization baseline plus lightweight repository checks; legacy delivery workflows removed |
+| CI/CD | Ten workflow files existed at baseline; four remain on this branch | Maintained legacy characterization plus isolated vNext contract tests and lightweight repository checks; legacy delivery workflows removed |
 | Deployment | Kubernetes/Terraform/ECS/GHCR configurations exist | Unverified legacy material; no automatic deployment |
 | Runtime | Isolated dependencies installed; maintained tests run, but application startup is not yet verified | Do not publish a quick start yet |
 
@@ -152,9 +152,9 @@ This branch replaces the Python package’s “production-ready” description a
 
 ### Temporary automatic baseline
 
-`.github/workflows/test.yml` remains the temporary automatic legacy characterization workflow for pushes to its configured branch patterns and pull requests to `main`. It runs a maintained backend subset plus frontend Jest tests.
+`.github/workflows/test.yml` is the automatic repository-check workflow for pushes to its configured branch patterns and pull requests to `main`. It runs a maintained legacy backend subset, frontend Jest tests, and isolated vNext contract tests.
 
-It is not the target CI gate. It intentionally runs only the maintained legacy behavior subset; it does not run Python lint, TypeScript type checking, a frontend production build, a fresh vNext migration, or dependency/evaluation gates. Those omitted checks remain documented debt and must be blocking for new vNext paths.
+It is not yet the complete target CI gate. The legacy paths intentionally omit Python lint, TypeScript type checking, and a frontend production build. Fresh vNext migration, dependency, and evaluation gates do not exist yet. Those checks must become blocking when their corresponding vNext paths are introduced.
 
 Those weaknesses are recorded debt, not hidden success. New vNext paths must receive blocking format, lint, type, test, build, migration, and evaluation checks from their first commit.
 
@@ -174,7 +174,7 @@ The first backend run revealed that tokenizer initialization downloaded encoding
 
 | Workflow | Trigger after containment | Reason |
 | --- | --- | --- |
-| `test.yml` | automatic | Explicitly named legacy characterization subset; not a production-readiness gate |
+| `test.yml` | automatic | Maintained legacy characterization plus isolated vNext contract tests; not a production-readiness gate |
 | `security.yml` | automatic + manual | Lightweight Gitleaks secret scan; unsupported CodeQL/dependency-review jobs were removed by owner decision |
 | `lint-pr-title.yml` | pull request | Narrow repository policy check |
 | `pr-labels.yml` | pull request | Narrow repository-maintenance action |
@@ -228,6 +228,8 @@ Workflow parsing proves syntax, not GitHub Actions runtime semantics. The retain
 
 ## Next M1 actions
 
-1. Characterize rejection with multiple pending approvals, run-list ordering, and chat-route SSE translation.
-2. Review and freeze eight more evaluation inputs before implementing against them.
-3. Complete the salvage/replace record, then define the owner profile, project context, memory proposal, and isolated workspace contracts for M2.
+1. Add an explicit local owner-authentication bootstrap without exposing key material or a remote registration surface.
+2. Exercise backup recovery and key loss from a clean temporary instance and document the operator drill.
+3. Integrate signed event checkpoints, disclosure, capability approval, and safe audit events into the first deterministic project run.
+4. Run Docker containment probes with a reviewed digest-pinned image and commission an independent sandbox assessment before enabling execution.
+5. Add evaluation inputs for encryption failure, tamper, rollback, disclosure, memory conflict, denied approval, cancellation, and failed verification.
