@@ -6,6 +6,7 @@ from pydantic import ValidationError
 from src.vnext.security.export import (
     ExportAuthenticationError,
     InvalidExportPassphrase,
+    MAX_EXPORT_CIPHERTEXT_B64_CHARS,
     PassphraseExport,
     PassphraseExportProtector,
 )
@@ -69,3 +70,12 @@ def test_unbounded_kdf_parameters_are_not_accepted() -> None:
 
     with pytest.raises(ValidationError):
         PassphraseExport.model_validate(data)
+
+
+def test_encoded_ciphertext_is_bounded_before_field_validation() -> None:
+    schema = PassphraseExport.model_json_schema()
+
+    assert (
+        schema["properties"]["ciphertext_b64"]["maxLength"]
+        == MAX_EXPORT_CIPHERTEXT_B64_CHARS
+    )

@@ -26,6 +26,8 @@ EXPORT_TIME_COST = 3
 EXPORT_MEMORY_COST_KIB = 64 * 1024
 EXPORT_PARALLELISM = 4
 MAX_EXPORT_PLAINTEXT_BYTES = 64 * 1024 * 1024
+MAX_EXPORT_CIPHERTEXT_BYTES = MAX_EXPORT_PLAINTEXT_BYTES + GCM_TAG_BYTES
+MAX_EXPORT_CIPHERTEXT_B64_CHARS = ((MAX_EXPORT_CIPHERTEXT_BYTES + 2) // 3) * 4
 MAX_PASSPHRASE_BYTES = 1024
 
 
@@ -60,7 +62,10 @@ class PassphraseExport(BaseModel):
     parallelism: Literal[4]
     salt_b64: str = Field(min_length=24, max_length=24)
     nonce_b64: str = Field(min_length=16, max_length=16)
-    ciphertext_b64: str = Field(min_length=24)
+    ciphertext_b64: str = Field(
+        min_length=24,
+        max_length=MAX_EXPORT_CIPHERTEXT_B64_CHARS,
+    )
 
     @field_validator("salt_b64")
     @classmethod
@@ -82,7 +87,7 @@ class PassphraseExport(BaseModel):
         ciphertext = _decode_b64(value, "ciphertext")
         if len(ciphertext) < GCM_TAG_BYTES:
             raise ValueError("export ciphertext is too short")
-        if len(ciphertext) > MAX_EXPORT_PLAINTEXT_BYTES + GCM_TAG_BYTES:
+        if len(ciphertext) > MAX_EXPORT_CIPHERTEXT_BYTES:
             raise ValueError("export ciphertext exceeds the supported size")
         return value
 
