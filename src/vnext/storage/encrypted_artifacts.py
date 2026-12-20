@@ -1,0 +1,136 @@
+"""Atomic encrypted artifact storage with opaque filesystem paths."""
+
+from __future__ import annotations
+
+import os
+import tempfile
+from pathlib import Path
+
+from pydantic import ValidationError
+
+from ..security.canonical import canonical_json_bytes
+from ..security.envelope import (
+    AesGcmRecordCipher,
+    EncryptedRecord,
+    KeyRef,
+    MAX_CIPHERTEXT_B64_CHARS,
+    RecordContext,
+    SecurityEnvelopeError,
+)
+
+
+ARTIFACT_SCHEMA_VERSION = "zakera.artifact-blob/v1alpha1"
+MAX_ARTIFACT_ENVELOPE_BYTES = MAX_CIPHERTEXT_B64_CHARS + 4096
+
+
+class EncryptedArtifactError(Exception):
+    """Base class for encrypted artifact failures."""
+
+
+class EncryptedArtifactNotFound(EncryptedArtifactError):
+    """Raised when an opaque artifact identifier is absent."""
+
+
+class EncryptedArtifactCorrupt(EncryptedArtifactError):
+    """Raised when an artifact envelope fails validation or authentication."""
+
+
+class EncryptedArtifactStore:
+    """Persist artifact bytes only as authenticated ciphertext envelopes."""
+
+    def __init__(self, root: Path, cipher: AesGcmRecordCipher) -> None:
+        self._root = Path(root)
+        self._cipher = cipher
+        if self._root.is_symlink():
+            raise EncryptedArtifactError("artifact root cannot be a symbolic link")
+        self._root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        os.chmod(self._root, 0o700)
+
+    def put(
+        self,
+        owner_scope_id: str,
+        project_id: str,
+        artifact_id: str,
+        plaintext: bytes,
+        key_ref: KeyRef,
+    ) -> None:
+        context = _artifact_context(owner_scope_id, project_id, artifact_id)
+        envelope = self._cipher.encrypt(plaintext, context, key_ref)
+        serialized = canonical_json_bytes(envelope.model_dump(mode="json"))
+        target = self._path(context, create_parent=True)
+        descriptor, temporary_name = tempfile.mkstemp(
+            prefix=".artifact-",
+            suffix=".tmp",
+            dir=target.parent,
+        )
+        temporary = Path(temporary_name)
+        try:
+            os.fchmod(descriptor, 0o600)
+            with os.fdopen(descriptor, "wb") as handle:
+                descriptor = -1
+                handle.write(serialized)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary, target)
+        finally:
+            if descriptor >= 0:
+                os.close(descriptor)
+            if temporary.exists():
+                temporary.unlink()
+
+    def get(self, owner_scope_id: str, project_id: str, artifact_id: str) -> bytes:
+        context = _artifact_context(owner_scope_id, project_id, artifact_id)
+        target = self._path(context)
+        if target.is_symlink():
+            raise EncryptedArtifactCorrupt("artifact path cannot be a symbolic link")
+        try:
+            if target.stat().st_size > MAX_ARTIFACT_ENVELOPE_BYTES:
+                raise EncryptedArtifactCorrupt("encrypted artifact exceeds the size limit")
+            serialized = target.read_bytes()
+        except FileNotFoundError as exc:
+            raise EncryptedArtifactNotFound("encrypted artifact was not found") from exc
+        try:
+            envelope = EncryptedRecord.model_validate_json(serialized)
+            return self._cipher.decrypt(envelope, context)
+        except (ValidationError, SecurityEnvelopeError, ValueError) as exc:
+            raise EncryptedArtifactCorrupt("artifact authentication failed") from exc
+
+    def delete(self, owner_scope_id: str, project_id: str, artifact_id: str) -> bool:
+        context = _artifact_context(owner_scope_id, project_id, artifact_id)
+        target = self._path(context)
+        if target.is_symlink():
+            raise EncryptedArtifactCorrupt("artifact path cannot be a symbolic link")
+        try:
+            target.unlink()
+            return True
+        except FileNotFoundError:
+            return False
+
+    def _path(self, context: RecordContext, create_parent: bool = False) -> Path:
+        parent = self._root / context.owner_scope_id / context.project_id
+        if create_parent:
+            owner_directory = self._root / context.owner_scope_id
+            _prepare_directory(owner_directory)
+            _prepare_directory(parent)
+        return parent / f"{context.record_id}.zakera"
+
+
+def _artifact_context(
+    owner_scope_id: str,
+    project_id: str,
+    artifact_id: str,
+) -> RecordContext:
+    return RecordContext(
+        owner_scope_id=owner_scope_id,
+        project_id=project_id,
+        record_type="artifact_blob",
+        record_id=artifact_id,
+        schema_version=ARTIFACT_SCHEMA_VERSION,
+    )
+
+
+def _prepare_directory(path: Path) -> None:
+    if path.is_symlink():
+        raise EncryptedArtifactError("artifact directories cannot be symbolic links")
+    path.mkdir(mode=0o700, exist_ok=True)
+    os.chmod(path, 0o700)
