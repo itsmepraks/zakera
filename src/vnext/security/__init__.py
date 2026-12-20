@@ -48,6 +48,13 @@ from .session import (
     OwnerSessionManager,
     SessionAuthenticationError,
 )
+from .system_keyring import (
+    InsecureKeyringBackend,
+    RootKeyAlreadyExists,
+    RootKeyCustodyError,
+    RootKeyNotFound,
+    SystemKeyringKeyProvider,
+)
 
 __all__ = [
     "AesGcmRecordCipher",
@@ -72,6 +79,7 @@ __all__ = [
     "IntegrityEntry",
     "IntegrityVerificationError",
     "InMemoryOwnerSessionStore",
+    "InsecureKeyringBackend",
     "KeyProvider",
     "KeyRef",
     "NonceReuseError",
@@ -87,10 +95,14 @@ __all__ = [
     "RecordDecryptionError",
     "RecordTooLarge",
     "RuntimeDisclosure",
+    "RootKeyAlreadyExists",
+    "RootKeyCustodyError",
+    "RootKeyNotFound",
     "SafeSecurityEvent",
     "SecurityEventCategory",
     "SecurityEventOutcome",
     "SessionAuthenticationError",
+    "SystemKeyringKeyProvider",
     "WrappedProjectKeySet",
 ]
 

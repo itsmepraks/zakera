@@ -26,6 +26,7 @@ requests>=2.31.0
 # Security
 cryptography>=51.0.1,<52.0.0
 argon2-cffi>=25.1.0,<26.0.0
+keyring>=25.7.0,<26.0.0
 python-jose[cryptography]>=3.3.0
 passlib[bcrypt]>=1.7.4
 bcrypt<5
