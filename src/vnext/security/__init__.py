@@ -13,6 +13,15 @@ from .capabilities import (
     CapabilityDenied,
     CapabilityPolicy,
 )
+from .checkpoint import (
+    CheckpointRollbackError,
+    CheckpointSecurityError,
+    CheckpointVerificationError,
+    SignedChainCheckpoint,
+    SigningKeyNotFound,
+    SigningKeyRef,
+    SystemCheckpointAuthority,
+)
 from .envelope import (
     AesGcmRecordCipher,
     EncryptedRecord,
@@ -64,6 +73,9 @@ __all__ = [
     "Capability",
     "CapabilityDenied",
     "CapabilityPolicy",
+    "CheckpointRollbackError",
+    "CheckpointSecurityError",
+    "CheckpointVerificationError",
     "DisclosureBroker",
     "DisclosureLimitExceeded",
     "DisclosureNotAuthorized",
@@ -102,6 +114,10 @@ __all__ = [
     "SecurityEventCategory",
     "SecurityEventOutcome",
     "SessionAuthenticationError",
+    "SignedChainCheckpoint",
+    "SigningKeyNotFound",
+    "SigningKeyRef",
+    "SystemCheckpointAuthority",
     "SystemKeyringKeyProvider",
     "WrappedProjectKeySet",
 ]
