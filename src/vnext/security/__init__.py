@@ -29,6 +29,12 @@ from .export import (
 )
 from .integrity import ChainHead, IntegrityChain, IntegrityEntry, IntegrityVerificationError
 from .keys import KeyHierarchyError, ProjectKeyHierarchy, ProjectKeyMaterial, WrappedProjectKeySet
+from .session import (
+    InMemoryOwnerSessionStore,
+    OwnerSessionCredentials,
+    OwnerSessionManager,
+    SessionAuthenticationError,
+)
 
 __all__ = [
     "AesGcmRecordCipher",
@@ -46,9 +52,12 @@ __all__ = [
     "IntegrityChain",
     "IntegrityEntry",
     "IntegrityVerificationError",
+    "InMemoryOwnerSessionStore",
     "KeyProvider",
     "KeyRef",
     "NonceReuseError",
+    "OwnerSessionCredentials",
+    "OwnerSessionManager",
     "PassphraseExport",
     "PassphraseExportProtector",
     "KeyHierarchyError",
@@ -59,6 +68,7 @@ __all__ = [
     "RecordDecryptionError",
     "RecordTooLarge",
     "RuntimeDisclosure",
+    "SessionAuthenticationError",
     "WrappedProjectKeySet",
 ]
 
