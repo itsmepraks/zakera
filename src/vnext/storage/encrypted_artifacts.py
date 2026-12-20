@@ -35,6 +35,10 @@ class EncryptedArtifactCorrupt(EncryptedArtifactError):
     """Raised when an artifact envelope fails validation or authentication."""
 
 
+class EncryptedArtifactRotationError(EncryptedArtifactError):
+    """Raised before publishing an incomplete artifact-key rotation."""
+
+
 class EncryptedArtifactStore:
     """Persist artifact bytes only as authenticated ciphertext envelopes."""
 
@@ -105,6 +109,54 @@ class EncryptedArtifactStore:
             return True
         except FileNotFoundError:
             return False
+
+    def rotate_project(
+        self,
+        owner_scope_id: str,
+        project_id: str,
+        new_key_ref: KeyRef,
+    ) -> int:
+        """Stage every rotated artifact before replacing any current envelope."""
+
+        project_directory = self._root / owner_scope_id / project_id
+        if project_directory.is_symlink():
+            raise EncryptedArtifactRotationError(
+                "artifact project directory cannot be a symbolic link"
+            )
+        if not project_directory.exists():
+            return 0
+        for orphan in project_directory.glob(".*.rotate"):
+            orphan.unlink()
+        targets = sorted(project_directory.glob("*.zakera"))
+        staged = []
+        try:
+            for target in targets:
+                if target.is_symlink() or target.stat().st_size > MAX_ARTIFACT_ENVELOPE_BYTES:
+                    raise EncryptedArtifactRotationError("artifact rotation input is invalid")
+                context = _artifact_context(owner_scope_id, project_id, target.stem)
+                envelope = EncryptedRecord.model_validate_json(target.read_bytes())
+                plaintext = self._cipher.decrypt(envelope, context)
+                rotated = self._cipher.encrypt(plaintext, context, new_key_ref)
+                staged_path = project_directory / f".{target.stem}.rotate"
+                with staged_path.open("xb") as handle:
+                    os.chmod(staged_path, 0o600)
+                    handle.write(canonical_json_bytes(rotated.model_dump(mode="json")))
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                staged.append((staged_path, target))
+            for staged_path, target in staged:
+                os.replace(staged_path, target)
+            return len(targets)
+        except EncryptedArtifactRotationError:
+            raise
+        except (OSError, ValidationError, SecurityEnvelopeError, ValueError) as exc:
+            raise EncryptedArtifactRotationError(
+                "artifact key rotation failed before complete publication"
+            ) from exc
+        finally:
+            for staged_path, _ in staged:
+                if staged_path.exists():
+                    staged_path.unlink()
 
     def _path(self, context: RecordContext, create_parent: bool = False) -> Path:
         parent = self._root / context.owner_scope_id / context.project_id

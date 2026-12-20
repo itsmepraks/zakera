@@ -3,6 +3,7 @@
 from .encrypted_artifacts import (
     EncryptedArtifactCorrupt,
     EncryptedArtifactNotFound,
+    EncryptedArtifactRotationError,
     EncryptedArtifactStore,
 )
 from .encrypted_sqlite import (
@@ -24,6 +25,7 @@ from .wrapped_keys import (
 __all__ = [
     "EncryptedArtifactCorrupt",
     "EncryptedArtifactNotFound",
+    "EncryptedArtifactRotationError",
     "EncryptedArtifactStore",
     "EncryptedRecordNotFound",
     "EncryptedRotationError",
