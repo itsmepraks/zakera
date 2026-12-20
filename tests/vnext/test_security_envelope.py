@@ -21,12 +21,12 @@ from src.vnext.security.envelope import (
 from src.vnext.security.testing import InMemoryKeyProvider
 
 
-KEY_REF = KeyRef(key_id="project-key", key_version=1)
+KEY_REF = KeyRef(key_id="11111111-1111-4111-8111-111111111111", key_version=1)
 CONTEXT = RecordContext(
-    owner_scope_id="owner-opaque",
-    project_id="project-opaque",
+    owner_scope_id="22222222-2222-4222-8222-222222222222",
+    project_id="33333333-3333-4333-8333-333333333333",
     record_type="project_bundle",
-    record_id="record-opaque",
+    record_id="44444444-4444-4444-8444-444444444444",
     schema_version="zakera.project-bundle/v1alpha1",
 )
 PLAINTEXT = b'{"goal":"private owner project"}'
@@ -76,7 +76,9 @@ def test_wrong_key_fails_closed() -> None:
 def test_record_substitution_is_rejected_before_decryption() -> None:
     cipher, _ = cipher_with_key()
     envelope = cipher.encrypt(PLAINTEXT, CONTEXT, KEY_REF)
-    other_context = CONTEXT.model_copy(update={"record_id": "different-record"})
+    other_context = CONTEXT.model_copy(
+        update={"record_id": "55555555-5555-4555-8555-555555555555"}
+    )
 
     with pytest.raises(RecordContextMismatch, match="context does not match"):
         cipher.decrypt(envelope, other_context)
@@ -126,6 +128,14 @@ def test_oversized_record_is_rejected_before_encryption() -> None:
 def test_context_requires_opaque_unencrypted_identifiers() -> None:
     data = CONTEXT.model_dump(mode="json")
     data["project_id"] = "My private project title"
+
+    with pytest.raises(ValidationError):
+        RecordContext.model_validate(data)
+
+
+def test_context_rejects_non_v4_uuid_identifiers() -> None:
+    data = CONTEXT.model_dump(mode="json")
+    data["record_id"] = "44444444-4444-1444-8444-444444444444"
 
     with pytest.raises(ValidationError):
         RecordContext.model_validate(data)

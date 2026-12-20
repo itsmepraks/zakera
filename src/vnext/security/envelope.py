@@ -10,6 +10,7 @@ import base64
 import binascii
 import hmac
 import json
+import re
 from dataclasses import dataclass
 from threading import Lock
 from typing import Literal, Protocol, Set, Tuple
@@ -27,7 +28,9 @@ GCM_TAG_BYTES = 16
 MAX_RECORD_PLAINTEXT_BYTES = 16 * 1024 * 1024
 MAX_CIPHERTEXT_BYTES = MAX_RECORD_PLAINTEXT_BYTES + GCM_TAG_BYTES
 MAX_CIPHERTEXT_B64_CHARS = ((MAX_CIPHERTEXT_BYTES + 2) // 3) * 4
-OPAQUE_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+OPAQUE_ID_PATTERN = (
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+)
 TYPE_VERSION_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$"
 
 
@@ -68,7 +71,7 @@ class KeyRef:
 
     def __post_init__(self) -> None:
         if not _is_opaque_id(self.key_id):
-            raise ValueError("key_id must be an opaque identifier")
+            raise ValueError("key_id must be a canonical UUIDv4 identifier")
         if self.key_version < 1:
             raise ValueError("key_version must be positive")
 
@@ -224,11 +227,5 @@ def _decode_b64(value: str, label: str) -> bytes:
 
 
 def _is_opaque_id(value: str) -> bool:
-    if not 1 <= len(value) <= 128:
-        return False
-    first, *rest = value
-    return first.isascii() and first.isalnum() and all(
-        character.isascii() and (character.isalnum() or character in "._:-")
-        for character in rest
-    )
+    return re.fullmatch(OPAQUE_ID_PATTERN, value) is not None
 
