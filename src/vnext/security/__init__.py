@@ -1,5 +1,13 @@
 """Security boundaries for the isolated Zakera vNext package."""
 
+from .capabilities import (
+    ActionApproval,
+    ActionRequest,
+    ApprovalVerifier,
+    Capability,
+    CapabilityDenied,
+    CapabilityPolicy,
+)
 from .envelope import (
     AesGcmRecordCipher,
     EncryptedRecord,
@@ -38,6 +46,12 @@ from .session import (
 
 __all__ = [
     "AesGcmRecordCipher",
+    "ActionApproval",
+    "ActionRequest",
+    "ApprovalVerifier",
+    "Capability",
+    "CapabilityDenied",
+    "CapabilityPolicy",
     "DisclosureBroker",
     "DisclosureLimitExceeded",
     "DisclosureNotAuthorized",
