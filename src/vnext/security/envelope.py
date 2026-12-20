@@ -9,7 +9,6 @@ from __future__ import annotations
 import base64
 import binascii
 import hmac
-import json
 import re
 from dataclasses import dataclass
 from threading import Lock
@@ -18,6 +17,8 @@ from typing import Literal, Protocol, Set, Tuple
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from .canonical import canonical_json_bytes
 
 
 ENVELOPE_VERSION = "zakera.encrypted-record/v1alpha1"
@@ -159,8 +160,8 @@ class AesGcmRecordCipher:
             raise RecordDecryptionError("unsupported encrypted record envelope")
         key_ref = KeyRef(key_id=envelope.key_id, key_version=envelope.key_version)
         if not hmac.compare_digest(
-            _canonical_json(envelope.context.model_dump(mode="json")),
-            _canonical_json(expected_context.model_dump(mode="json")),
+            canonical_json_bytes(envelope.context.model_dump(mode="json")),
+            canonical_json_bytes(expected_context.model_dump(mode="json")),
         ):
             raise RecordContextMismatch("encrypted record context does not match")
 
@@ -192,7 +193,7 @@ class AesGcmRecordCipher:
 
 
 def _associated_data(context: RecordContext, key_ref: KeyRef) -> bytes:
-    return _canonical_json(
+    return canonical_json_bytes(
         {
             "algorithm": ALGORITHM,
             "context": context.model_dump(mode="json"),
@@ -201,15 +202,6 @@ def _associated_data(context: RecordContext, key_ref: KeyRef) -> bytes:
             "key_version": key_ref.key_version,
         }
     )
-
-
-def _canonical_json(value: object) -> bytes:
-    return json.dumps(
-        value,
-        ensure_ascii=False,
-        separators=(",", ":"),
-        sort_keys=True,
-    ).encode("utf-8")
 
 
 def _encode_b64(value: bytes) -> str:
