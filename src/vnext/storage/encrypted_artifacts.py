@@ -158,6 +158,33 @@ class EncryptedArtifactStore:
                 if staged_path.exists():
                     staged_path.unlink()
 
+    def delete_project(self, owner_scope_id: str, project_id: str) -> int:
+        """Delete ciphertext artifacts without following arbitrary directory trees."""
+
+        _artifact_context(
+            owner_scope_id,
+            project_id,
+            "00000000-0000-4000-8000-000000000000",
+        )
+        project_directory = self._root / owner_scope_id / project_id
+        if project_directory.is_symlink():
+            raise EncryptedArtifactError("artifact project directory cannot be a symbolic link")
+        if not project_directory.exists():
+            return 0
+        removed = 0
+        for pattern in ("*.zakera", ".*.rotate"):
+            for target in project_directory.glob(pattern):
+                target.unlink()
+                if pattern == "*.zakera":
+                    removed += 1
+        project_directory.rmdir()
+        owner_directory = project_directory.parent
+        try:
+            owner_directory.rmdir()
+        except OSError:
+            pass
+        return removed
+
     def _path(self, context: RecordContext, create_parent: bool = False) -> Path:
         parent = self._root / context.owner_scope_id / context.project_id
         if create_parent:

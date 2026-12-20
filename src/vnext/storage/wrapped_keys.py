@@ -89,6 +89,22 @@ class SqliteWrappedKeyRepository:
             ).fetchone()
         return _parse_row(row)
 
+    def get_version(
+        self,
+        owner_scope_id: str,
+        project_id: str,
+        key_version: int,
+    ) -> WrappedProjectKeySet:
+        with self._connect() as connection:
+            row = connection.execute(
+                """
+                SELECT wrapped_json FROM wrapped_project_keys
+                WHERE owner_scope_id = ? AND project_id = ? AND key_version = ?
+                """,
+                (owner_scope_id, project_id, key_version),
+            ).fetchone()
+        return _parse_row(row)
+
     def activate(self, owner_scope_id: str, project_id: str, key_version: int) -> None:
         with self._connect() as connection:
             exists = connection.execute(

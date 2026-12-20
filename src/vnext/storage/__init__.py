@@ -16,6 +16,11 @@ from .portable_backup import (
     PortableBundleVault,
     StagedProjectBundle,
 )
+from .lifecycle import (
+    CryptoDeletionResult,
+    ProjectCryptoLifecycle,
+    RotationResult,
+)
 from .wrapped_keys import (
     SqliteWrappedKeyRepository,
     WrappedKeyNotFound,
@@ -32,6 +37,9 @@ __all__ = [
     "EncryptedSqliteRecordStore",
     "PortableBundleImportError",
     "PortableBundleVault",
+    "ProjectCryptoLifecycle",
+    "CryptoDeletionResult",
+    "RotationResult",
     "StagedProjectBundle",
     "SqliteWrappedKeyRepository",
     "WrappedKeyNotFound",

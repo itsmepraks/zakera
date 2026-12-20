@@ -188,6 +188,19 @@ class EncryptedSqliteRecordStore:
         except (ValidationError, SecurityEnvelopeError, ValueError, sqlite3.Error) as exc:
             raise EncryptedRotationError("project key rotation failed and was rolled back") from exc
 
+    def delete_project(self, owner_scope_id: str, project_id: str) -> int:
+        """Delete all encrypted records for one opaque project scope."""
+
+        with self._connect() as connection:
+            cursor = connection.execute(
+                """
+                DELETE FROM encrypted_records
+                WHERE owner_scope_id = ? AND project_id = ?
+                """,
+                (owner_scope_id, project_id),
+            )
+        return cursor.rowcount
+
     def _prepare_parent(self) -> None:
         self._database_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         try:
