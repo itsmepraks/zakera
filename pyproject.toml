@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "zakera"
 version = "0.5.0"
-description = "Open-source framework for owner-controlled personal agents with inspectable execution"
+description = "Open-source project continuity and governance layer for personal agents"
 readme = "README.md"
 requires-python = ">=3.9"
 license = {text = "MIT"}
@@ -18,7 +18,8 @@ maintainers = [
 keywords = [
     "ai", "chatbot", "llm", "gpt", "claude", "gemini", 
     "fastapi", "openai", "anthropic", "ollama",
-    "personal-agent", "framework", "memory", "projects", "workflow", "prototype"
+    "personal-agent", "framework", "memory", "projects", "workflow",
+    "portability", "evidence", "governance", "prototype"
 ]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
