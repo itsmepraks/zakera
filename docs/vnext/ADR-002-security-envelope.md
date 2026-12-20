@@ -1,6 +1,6 @@
 # ADR-002: Security Is an Explicit Envelope Around Every Durable Record
 
-- **Status:** Accepted design; first record-cipher primitive implemented
+- **Status:** Accepted design; isolated foundation primitives implemented
 - **Date:** 2026-12-19
 - **Decision owners:** Zakera maintainers
 
@@ -40,9 +40,9 @@ The security service is the only component allowed to convert protected plaintex
 
 ## Current implementation status
 
-The isolated vNext package now contains the first AES-256-GCM record-cipher primitive, authenticated record context, nonce-reservation interface, strict ciphertext envelope, size limits, and an in-memory test key provider. Negative tests cover tampering, wrong keys, context substitution, malformed envelopes, invalid key and nonce sizes, nonce reuse within a cipher instance, plaintext leakage from serialized ciphertext, and oversized records.
+The isolated vNext package now contains AES-256-GCM record encryption, authenticated context, nonce reservation, independently generated project encryption and integrity keys wrapped by a root cipher, encrypted-record SQLite storage, an HMAC-SHA-256 history chain, Argon2id passphrase exports, bounded owner-authorized runtime disclosure, short-lived hashed owner sessions, a deny-by-default capability gate, and content-free security audit events. Negative tests cover tampering, wrong keys, substitution, malformed envelopes, nonce reuse, plaintext persistence, rollback behind a trusted checkpoint, disclosure overreach, approval replay, session expiry, and unsafe log fields.
 
-This is not a production encryption claim. No production operating-system key provider, wrapped-key store, encrypted repository, integrity chain, signing key, export protector, disclosure broker, redactor, rotation workflow, recovery workflow, or deletion implementation exists yet.
+This is not a production encryption claim. The current key provider and approval verifiers are test boundaries. No production operating-system key provider, signed checkpoint anchor, encrypted artifact store, staged importer, complete rotation or recovery workflow, API integration, or independently assessed OS execution sandbox exists yet.
 
 ## Cryptographic construction
 

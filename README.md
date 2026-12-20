@@ -1,6 +1,6 @@
 # Zakera
 
-> **Project status: pre-alpha redesign.** Zakera currently contains an older, agent-generated FastAPI and Next.js prototype. The product direction is defined below, but the new experience is not implemented yet and the repository is not ready for production use.
+> **Project status: pre-alpha redesign.** Zakera contains an older FastAPI and Next.js prototype plus an isolated, tested vNext security foundation. The end-to-end product is not implemented and the repository is not ready for production use.
 
 **An open-source project continuity and governance layer for personal agents.**
 
@@ -59,6 +59,12 @@ Zakera is an independent personal project and is not affiliated with these produ
 | Conversations and model selection | Present in the legacy prototype |
 | Run, step, event, and approval concepts | Present; retained as material to characterize |
 | Unsafe code and unrestricted file tools | Disabled by default in the legacy prototype |
+| Authenticated record encryption | Implemented as an isolated vNext primitive |
+| Wrapped project encryption and integrity keys | Implemented with a test key provider; OS key custody is pending |
+| Encrypted SQLite records and passphrase exports | Implemented as isolated primitives; application integration is pending |
+| Tamper-evident history | HMAC chain implemented; externally signed checkpoints are pending |
+| Runtime disclosure and capability policy | Contracts and negative tests implemented; no production adapter yet |
+| Owner sessions | Short-lived local session primitive implemented; API integration is pending |
 | Personal profile and project context | Planned |
 | Reviewable long-term memory | Planned |
 | Durable background execution | Planned |
@@ -101,7 +107,7 @@ The current direction keeps Next.js and a thin FastAPI service, introduces a fre
 
 See the [vNext product and delivery plan](docs/VNEXT_PLAN.md), the [project continuity boundary](docs/vnext/ADR-001-project-continuity-boundary.md), and the [verified repository status](docs/vnext/STATUS.md) for detailed boundaries and milestones.
 
-Security is an explicit product boundary, not an “unhackable” claim. The [vNext security envelope](docs/vnext/ADR-002-security-envelope.md) defines application-level encryption, external key custody, tamper evidence, runtime disclosure controls, encrypted export, recovery, and failure-closed behavior. These controls are design requirements until implementation and negative tests prove them.
+Security is an explicit product boundary, not an “unhackable” claim. The [vNext security envelope](docs/vnext/ADR-002-security-envelope.md) defines application-level encryption, external key custody, tamper evidence, runtime disclosure controls, encrypted export, recovery, and failure-closed behavior. Several isolated primitives now have negative tests, but production key custody, signed checkpoints, API integration, recovery drills, and a real execution sandbox remain required before any security or production-readiness claim.
 
 ## Roadmap
 

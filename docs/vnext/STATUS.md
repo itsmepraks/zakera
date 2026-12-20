@@ -2,13 +2,13 @@
 
 **Inventory snapshot date:** 2026-12-19
 **Legacy baseline commit:** `f4849c256e7380b09b07e3c4c4a19d72fd4c0e49`
-**Current foundation commit:** `2e0ac0bba9b8d2fa2d9954e5b3908475daeb79bb`
+**Current foundation:** this working branch; use Git history for the exact revision
 **Working branch:** `codex/project-continuity-layer`
 **Milestone:** M1 — Characterize useful behavior (in progress)
 
 This document is the machine-reviewable inventory of the repository surface that exists before vNext implementation. It records what is active, disconnected, unsafe, or unverified; it does not promise that the listed behavior works.
 
-The first M1 slice records run lifecycle, failure, approval, ownership, cancellation, and artifact behavior in [`M1_CHARACTERIZATION.md`](M1_CHARACTERIZATION.md). M0 containment and that first characterization slice are merged. The product boundary now treats Zakera as a project continuity layer above replaceable agent runtimes. Its security envelope and first authenticated record-cipher primitive are defined. Production key custody, wrapped-key persistence, authentication, tamper-evident history, encrypted repositories and exports, recovery, and sandboxing are not implemented. The portable bundle remains validated plaintext until a repository encrypts it.
+The first M1 slice records run lifecycle, failure, approval, ownership, cancellation, and artifact behavior in [`M1_CHARACTERIZATION.md`](M1_CHARACTERIZATION.md). M0 containment and that first characterization slice are merged. This branch adds an isolated secure portable-project foundation: authenticated encryption, wrapped project keys, encrypted SQLite records, authenticated history, passphrase exports, disclosure controls, local owner sessions, a capability gate, and safe audit events. These are tested primitives, not an integrated or production-ready application. Production key custody, signed checkpoints, recovery drills, API integration, artifact protection, import staging, and real execution isolation remain open.
 
 ## Status summary
 
@@ -228,8 +228,9 @@ Workflow parsing proves syntax, not GitHub Actions runtime semantics. The retain
 
 ## Next M1 actions
 
-1. Add wrapped project-key and independent integrity-key contracts behind the external key-provider boundary.
-2. Implement the tamper-evident event and receipt chain with rollback checkpoints.
-3. Add encrypted repository and export round trips plus plaintext-leak tests across storage, logs, and failures.
-4. Define the runtime disclosure broker before adding a production runtime adapter.
-5. Add evaluation inputs for encryption failure, tamper, rollback, disclosure, memory conflict, denied approval, cancellation, and failed verification.
+1. Implement a production operating-system key provider and durable wrapped-key repository.
+2. Anchor integrity checkpoints with an owner signing key outside mutable project storage.
+3. Add encrypted artifact storage, staged import, interrupted rotation, recovery, and crypto-deletion drills.
+4. Integrate owner sessions, disclosure, capability approval, and safe audit events into the thin vNext API.
+5. Select and independently test a real workspace isolation boundary before enabling command execution.
+6. Add evaluation inputs for encryption failure, tamper, rollback, disclosure, memory conflict, denied approval, cancellation, and failed verification.

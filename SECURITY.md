@@ -66,8 +66,10 @@ Ordinary bugs, feature requests, and questions can use regular GitHub issues.
 
 ## Known limitations and accepted boundaries
 
-- vNext encryption, persistence, authentication, and sandboxing are not implemented yet.
-- The current portable bundle is validated plaintext and must not be treated as encrypted or tamper-proof.
+- Isolated vNext primitives now cover authenticated record encryption, wrapped project keys, an encrypted-record SQLite store, passphrase-protected exports, authenticated history, bounded disclosure, short-lived sessions, exact capability approval, and content-free security audit events.
+- Those primitives are not wired into the legacy application and do not constitute a supported secure deployment.
+- Production operating-system key custody, signed external checkpoints, full artifact protection, recovery and rotation workflows, API authentication integration, import staging, and an independently assessed execution sandbox are not implemented.
+- The portable bundle contract itself is validated plaintext. It is protected only when a caller deliberately places its canonical bytes inside the encrypted store or passphrase-export envelope.
 - Full-database or disk encryption may be used as defense in depth, but it does not replace application-level encryption and key separation.
 - Multi-user, hosted, unrestricted execution, and autonomous external-write deployments are unsupported and require a new threat-model review.
 - Denial of service remains possible for an attacker who can erase every local and backup copy.

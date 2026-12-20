@@ -20,6 +20,12 @@ The project will not attempt to match the breadth of a universal life assistant,
 The detailed ownership boundary and its acceptance test are recorded in [ADR-001](vnext/ADR-001-project-continuity-boundary.md).
 The security boundary, attacker limits, encryption design, and verification gate are recorded in [ADR-002](vnext/ADR-002-security-envelope.md).
 
+### Implementation checkpoint
+
+The isolated `src/vnext` package now implements and negatively tests the first security primitives: authenticated record encryption, independently wrapped project keys, encrypted SQLite records, authenticated history with externally anchored head verification, Argon2id passphrase exports, bounded disclosure plans, short-lived owner sessions, deny-by-default capabilities, exact one-use approvals, and content-free audit events.
+
+This is foundation code, not a secure application release. The next gate is production operating-system key custody, owner-signed checkpoints, encrypted artifacts, staged imports, rotation and recovery drills, thin-API integration, and an independently reviewed workspace sandbox. Arbitrary command execution remains unsupported until that last boundary exists.
+
 ## 2. Product thesis
 
 **Promise:** Zakera keeps agent-assisted project work portable, evidence-backed, and under its owner's control.
