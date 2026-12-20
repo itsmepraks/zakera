@@ -8,7 +8,7 @@
 
 This document is the machine-reviewable inventory of the repository surface that exists before vNext implementation. It records what is active, disconnected, unsafe, or unverified; it does not promise that the listed behavior works.
 
-The first M1 slice records run lifecycle, failure, approval, ownership, cancellation, and artifact behavior in [`M1_CHARACTERIZATION.md`](M1_CHARACTERIZATION.md). M0 containment and that first characterization slice are merged. The product boundary now treats Zakera as a project continuity layer above replaceable agent runtimes. Its security envelope is defined, but encryption, key custody, authentication, tamper evidence, and sandboxing are not implemented. The portable bundle remains validated plaintext.
+The first M1 slice records run lifecycle, failure, approval, ownership, cancellation, and artifact behavior in [`M1_CHARACTERIZATION.md`](M1_CHARACTERIZATION.md). M0 containment and that first characterization slice are merged. The product boundary now treats Zakera as a project continuity layer above replaceable agent runtimes. Its security envelope and first authenticated record-cipher primitive are defined. Production key custody, wrapped-key persistence, authentication, tamper-evident history, encrypted repositories and exports, recovery, and sandboxing are not implemented. The portable bundle remains validated plaintext until a repository encrypts it.
 
 ## Status summary
 
@@ -228,8 +228,8 @@ Workflow parsing proves syntax, not GitHub Actions runtime semantics. The retain
 
 ## Next M1 actions
 
-1. Define and test the security-envelope, key-provider, integrity-chain, disclosure, and redaction contracts before adding a production runtime adapter.
-2. Implement cryptographic negative test vectors with an in-memory test key provider; do not claim production key custody yet.
-3. Define the normalized runtime adapter and deterministic test adapter for M2 after the runtime disclosure boundary exists.
-4. Characterize legacy behavior only where the result informs a new contract.
+1. Add wrapped project-key and independent integrity-key contracts behind the external key-provider boundary.
+2. Implement the tamper-evident event and receipt chain with rollback checkpoints.
+3. Add encrypted repository and export round trips plus plaintext-leak tests across storage, logs, and failures.
+4. Define the runtime disclosure broker before adding a production runtime adapter.
 5. Add evaluation inputs for encryption failure, tamper, rollback, disclosure, memory conflict, denied approval, cancellation, and failed verification.

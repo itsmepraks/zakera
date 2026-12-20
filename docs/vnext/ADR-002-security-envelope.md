@@ -1,6 +1,6 @@
 # ADR-002: Security Is an Explicit Envelope Around Every Durable Record
 
-- **Status:** Accepted design; implementation pending
+- **Status:** Accepted design; first record-cipher primitive implemented
 - **Date:** 2026-12-19
 - **Decision owners:** Zakera maintainers
 
@@ -37,6 +37,12 @@ Encryption and integrity service <--> external key provider
 ```
 
 The security service is the only component allowed to convert protected plaintext into durable bytes. Runtime adapters, tool plugins, repositories, serializers, loggers, and UI clients do not receive root key material.
+
+## Current implementation status
+
+The isolated vNext package now contains the first AES-256-GCM record-cipher primitive, authenticated record context, nonce-reservation interface, strict ciphertext envelope, size limits, and an in-memory test key provider. Negative tests cover tampering, wrong keys, context substitution, malformed envelopes, invalid key and nonce sizes, nonce reuse within a cipher instance, plaintext leakage from serialized ciphertext, and oversized records.
+
+This is not a production encryption claim. No production operating-system key provider, wrapped-key store, encrypted repository, integrity chain, signing key, export protector, disclosure broker, redactor, rotation workflow, recovery workflow, or deletion implementation exists yet.
 
 ## Cryptographic construction
 
