@@ -4,6 +4,7 @@
 
 - [Zakera vNext product and delivery plan](VNEXT_PLAN.md) — authoritative product scope, architecture, migration strategy, security boundaries, milestones, and acceptance gates.
 - [Project continuity boundary](vnext/ADR-001-project-continuity-boundary.md) — architecture decision defining which durable state Zakera owns and which behavior remains inside replaceable agent runtimes.
+- [Security envelope](vnext/ADR-002-security-envelope.md) — encryption, key separation, tamper evidence, runtime disclosure, import, recovery, and failure-closed requirements.
 - [Portable project bundle](vnext/PROJECT_BUNDLE.md) — first executable vNext contract for exporting normalized project and run state.
 - [Zakera vNext status](vnext/STATUS.md) — verified legacy surface inventory, CI containment, and remaining unknowns.
 - [Security and dependency baseline](vnext/SECURITY_BASELINE.md) — live scanner status, verified audit results, and unresolved risk dispositions.

@@ -8,7 +8,7 @@
 
 This document is the machine-reviewable inventory of the repository surface that exists before vNext implementation. It records what is active, disconnected, unsafe, or unverified; it does not promise that the listed behavior works.
 
-The first M1 slice records run lifecycle, failure, approval, ownership, cancellation, and artifact behavior in [`M1_CHARACTERIZATION.md`](M1_CHARACTERIZATION.md). M0 containment and that first characterization slice are merged. The product boundary now treats Zakera as a project continuity layer above replaceable agent runtimes; no isolated vNext implementation exists yet.
+The first M1 slice records run lifecycle, failure, approval, ownership, cancellation, and artifact behavior in [`M1_CHARACTERIZATION.md`](M1_CHARACTERIZATION.md). M0 containment and that first characterization slice are merged. The product boundary now treats Zakera as a project continuity layer above replaceable agent runtimes. Its security envelope is defined, but encryption, key custody, authentication, tamper evidence, and sandboxing are not implemented. The portable bundle remains validated plaintext.
 
 ## Status summary
 
@@ -228,7 +228,8 @@ Workflow parsing proves syntax, not GitHub Actions runtime semantics. The retain
 
 ## Next M1 actions
 
-1. Define and test the portable project-bundle contract before adding a production runtime adapter.
-2. Define the normalized runtime adapter and deterministic test adapter for M2.
-3. Characterize rejection with multiple pending approvals only where the result informs the new approval contract.
-4. Review and freeze additional evaluation inputs for runtime portability, evidence quality, memory conflict, denied approval, cancellation, and failed verification.
+1. Define and test the security-envelope, key-provider, integrity-chain, disclosure, and redaction contracts before adding a production runtime adapter.
+2. Implement cryptographic negative test vectors with an in-memory test key provider; do not claim production key custody yet.
+3. Define the normalized runtime adapter and deterministic test adapter for M2 after the runtime disclosure boundary exists.
+4. Characterize legacy behavior only where the result informs a new contract.
+5. Add evaluation inputs for encryption failure, tamper, rollback, disclosure, memory conflict, denied approval, cancellation, and failed verification.

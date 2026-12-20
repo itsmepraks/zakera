@@ -18,6 +18,7 @@ This replaces the earlier proposal to make release readiness the product. Eviden
 The project will not attempt to match the breadth of a universal life assistant, agent runtime, or autonomous software company. The first goal is one trustworthy, end-to-end personal project workflow whose record remains useful when its original runtime is unavailable.
 
 The detailed ownership boundary and its acceptance test are recorded in [ADR-001](vnext/ADR-001-project-continuity-boundary.md).
+The security boundary, attacker limits, encryption design, and verification gate are recorded in [ADR-002](vnext/ADR-002-security-envelope.md).
 
 ## 2. Product thesis
 
@@ -96,7 +97,9 @@ The first workflow is complete only when a user can:
 - review proposed memory changes; and
 - verify that no unapproved external write occurred;
 - inspect an exported record without the original runtime; and
-- continue the project through a deterministic test adapter or another supported runtime without changing the canonical project schema.
+- continue the project through a deterministic test adapter or another supported runtime without changing the canonical project schema;
+- verify that protected plaintext is absent from the database, artifact store, exports, backups, logs, and persisted errors; and
+- detect corrupted ciphertext, substituted records, tampered history, and rollback behind the latest trusted checkpoint.
 
 ## 5. MVP exclusions
 
@@ -140,6 +143,8 @@ Thin FastAPI application
   |-- evidence and decision service
   |-- artifact and verification service
   |-- project bundle export/import
+  |-- encryption and integrity service
+  |     `-- external key provider
   |-- append-only run event stream (SSE)
   |-- capability and approval policy
   |-- agent runtime adapter
@@ -162,7 +167,8 @@ Thin FastAPI application
 | API | Thin FastAPI application | Preserves useful Python behavior while keeping policy outside the model |
 | Persistence | New SQLAlchemy 2 metadata and Alembic history | The legacy migration graph is not a reliable foundation |
 | Initial database | SQLite | Appropriate for one local owner |
-| Events | Persisted events with SSE delivery | Supports observable progress and replay |
+| Record protection | Application-level AES-256-GCM envelope encryption with external root-key custody | Protects records, artifacts, exports, and backups independently of the storage engine |
+| Events | Authenticated append-only events with SSE delivery | Supports observable progress, replay, and tamper detection |
 | Runtime | Adapter boundary; OpenClaw is the first integration candidate | Reuses mature execution while keeping project state independent of one runtime |
 | Tools | Typed direct adapters first | Easier to authorize, validate, and test than arbitrary plugins |
 | Workspace | Isolated per-run directory with explicit allowed roots | Prevents the legacy unrestricted file boundary |
@@ -257,8 +263,11 @@ The legacy in-process Python executor is not a sandbox and will not be reused.
 ## 11. Privacy and data ownership
 
 - Local-first storage is the default for every owner-controlled instance.
+- Sensitive durable content is encrypted before persistence; full-database or disk encryption is defense in depth rather than the primary boundary.
+- Root encryption, integrity, and signing keys remain outside the database, repository, logs, ordinary environment variables, runtime adapters, and exports.
 - Credentials are server-managed and referenced by handles, never stored in prompts or run artifacts.
 - Logs and artifacts apply deterministic secret redaction before persistence.
+- Runtime disclosure is explicit and scoped because local encryption cannot protect plaintext intentionally sent to a model provider.
 - Source access is scoped per project and snapshotted per run.
 - Export and deletion behavior must be testable before personal memory is considered complete.
 - Telemetry is off unless explicitly enabled and documented.
@@ -268,6 +277,8 @@ The legacy in-process Python executor is not a sandbox and will not be reused.
 ### 12.1 Required test layers
 
 - domain tests for lifecycle, memory, capability, and approval transitions;
+- cryptographic negative tests for wrong keys, nonces, associated data, tags, record substitution, rotation, tamper, rollback, and recovery;
+- plaintext-leak tests across persistence, artifacts, exports, backups, logs, errors, and temporary durable state;
 - repository tests against a fresh vNext database;
 - integration tests for event ordering, replay, cancellation, and artifacts;
 - adapter contract tests for every tool and runtime boundary;
@@ -322,6 +333,8 @@ The legacy application remains recoverable while vNext is built in isolation.
 - fresh schema and migration history;
 - owner profile, project, outcome, run, event, claim, evidence, decision, artifact, and memory-proposal records;
 - versioned project-bundle export with round-trip contract tests;
+- encryption, integrity-chain, export-protection, key-provider, disclosure, and redaction contracts;
+- an in-memory test key provider plus cryptographic test vectors; no production key provider claim yet;
 - runtime descriptor and adapter contract with a deterministic test adapter;
 - capability policy and isolated workspace contract; and
 - strict CI for the new paths.

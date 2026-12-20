@@ -101,11 +101,13 @@ The current direction keeps Next.js and a thin FastAPI service, introduces a fre
 
 See the [vNext product and delivery plan](docs/VNEXT_PLAN.md), the [project continuity boundary](docs/vnext/ADR-001-project-continuity-boundary.md), and the [verified repository status](docs/vnext/STATUS.md) for detailed boundaries and milestones.
 
+Security is an explicit product boundary, not an “unhackable” claim. The [vNext security envelope](docs/vnext/ADR-002-security-envelope.md) defines application-level encryption, external key custody, tamper evidence, runtime disclosure controls, encrypted export, recovery, and failure-closed behavior. These controls are design requirements until implementation and negative tests prove them.
+
 ## Roadmap
 
 - **M0 — Truth and containment:** complete; the inherited system is documented, unsafe defaults are disabled, and CI is contained.
 - **M1 — Characterize useful legacy behavior:** first run-control slice complete; remaining characterization must justify reuse.
-- **M2 — Portable project foundation:** create the project record, runtime adapter, evidence, memory-review, policy, artifact, and export boundaries without importing legacy state.
+- **M2 — Secure portable project foundation:** create the encrypted project record, external key-provider boundary, tamper-evident history, runtime adapter, disclosure, evidence, memory-review, policy, artifact, and export contracts without importing legacy state.
 - **M3 — Portable project run:** execute one workflow through a supported runtime, then inspect and continue its exported record without relying on native session state.
 - **M4 — Approved actions:** add narrowly scoped external writes with exact previews, approval receipts, and idempotency.
 - **M5 — Continuity:** add restart-safe execution and opt-in background or proactive work only after recovery behavior is proven.

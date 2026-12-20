@@ -2,6 +2,8 @@
 
 The project bundle is Zakera's first executable vNext contract. It preserves enough normalized project and run state to inspect work without the runtime that performed it.
 
+> **Security status:** this contract currently represents validated plaintext. It is not encrypted, signed, or tamper-proof. Durable storage and portable export must place it inside the [vNext security envelope](ADR-002-security-envelope.md) before handling real owner data.
+
 The canonical Python contract is [`src/vnext/contracts/project_bundle.py`](../../src/vnext/contracts/project_bundle.py). It uses Pydantic so applications can validate JSON input and emit JSON Schema with `ProjectBundle.model_json_schema()`.
 
 ## Included in v1alpha1
