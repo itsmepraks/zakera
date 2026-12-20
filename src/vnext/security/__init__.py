@@ -13,6 +13,13 @@ from .envelope import (
     RecordDecryptionError,
     RecordTooLarge,
 )
+from .disclosure import (
+    DisclosureBroker,
+    DisclosureLimitExceeded,
+    DisclosureNotAuthorized,
+    DisclosurePlan,
+    RuntimeDisclosure,
+)
 from .export import (
     ExportAuthenticationError,
     ExportTooLarge,
@@ -25,6 +32,10 @@ from .keys import KeyHierarchyError, ProjectKeyHierarchy, ProjectKeyMaterial, Wr
 
 __all__ = [
     "AesGcmRecordCipher",
+    "DisclosureBroker",
+    "DisclosureLimitExceeded",
+    "DisclosureNotAuthorized",
+    "DisclosurePlan",
     "EncryptedRecord",
     "ExportAuthenticationError",
     "ExportTooLarge",
@@ -47,6 +58,7 @@ __all__ = [
     "RecordContextMismatch",
     "RecordDecryptionError",
     "RecordTooLarge",
+    "RuntimeDisclosure",
     "WrappedProjectKeySet",
 ]
 
