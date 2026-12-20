@@ -19,7 +19,7 @@ The first M1 slice records run lifecycle, failure, approval, ownership, cancella
 | Frontend | Next.js App Router plus multiple duplicate component trees | Salvage interaction requirements, not implementation wholesale |
 | Persistence | SQLAlchemy startup `create_all()` plus inconsistent Alembic graph | New isolated vNext database and migration history |
 | Tools | Six auto-discovered built-ins, including unsafe execution/file access | Unsafe legacy tools are disabled by default; vNext uses an allowlist |
-| CI/CD | Ten workflow files existed at baseline; four remain on this branch | One temporary characterization baseline plus lightweight repository checks; legacy delivery workflows removed |
+| CI/CD | Ten workflow files existed at baseline; four remain on this branch | Maintained legacy characterization plus isolated vNext contract tests and lightweight repository checks; legacy delivery workflows removed |
 | Deployment | Kubernetes/Terraform/ECS/GHCR configurations exist | Unverified legacy material; no automatic deployment |
 | Runtime | Isolated dependencies installed; maintained tests run, but application startup is not yet verified | Do not publish a quick start yet |
 
@@ -152,9 +152,9 @@ This branch replaces the Python package’s “production-ready” description a
 
 ### Temporary automatic baseline
 
-`.github/workflows/test.yml` remains the temporary automatic legacy characterization workflow for pushes to its configured branch patterns and pull requests to `main`. It runs a maintained backend subset plus frontend Jest tests.
+`.github/workflows/test.yml` is the automatic repository-check workflow for pushes to its configured branch patterns and pull requests to `main`. It runs a maintained legacy backend subset, frontend Jest tests, and isolated vNext contract tests.
 
-It is not the target CI gate. It intentionally runs only the maintained legacy behavior subset; it does not run Python lint, TypeScript type checking, a frontend production build, a fresh vNext migration, or dependency/evaluation gates. Those omitted checks remain documented debt and must be blocking for new vNext paths.
+It is not yet the complete target CI gate. The legacy paths intentionally omit Python lint, TypeScript type checking, and a frontend production build. Fresh vNext migration, dependency, and evaluation gates do not exist yet. Those checks must become blocking when their corresponding vNext paths are introduced.
 
 Those weaknesses are recorded debt, not hidden success. New vNext paths must receive blocking format, lint, type, test, build, migration, and evaluation checks from their first commit.
 
@@ -174,7 +174,7 @@ The first backend run revealed that tokenizer initialization downloaded encoding
 
 | Workflow | Trigger after containment | Reason |
 | --- | --- | --- |
-| `test.yml` | automatic | Explicitly named legacy characterization subset; not a production-readiness gate |
+| `test.yml` | automatic | Maintained legacy characterization plus isolated vNext contract tests; not a production-readiness gate |
 | `security.yml` | automatic + manual | Lightweight Gitleaks secret scan; unsupported CodeQL/dependency-review jobs were removed by owner decision |
 | `lint-pr-title.yml` | pull request | Narrow repository policy check |
 | `pr-labels.yml` | pull request | Narrow repository-maintenance action |

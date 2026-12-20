@@ -1,11 +1,11 @@
 # ──────────────────────────────────────────────────────────────────────────────
-# Zakera legacy characterization
-# Runs only the maintained legacy backend subset and frontend Jest suite.
+# Zakera repository checks
+# Runs the maintained legacy characterization plus isolated vNext contracts.
 # This workflow does not claim that the legacy application lint, type-check,
 # production build, migrations, or deployment paths are ready.
 # ──────────────────────────────────────────────────────────────────────────────
 
-name: Legacy Characterization
+name: Repository Checks
 
 on:
   push:
@@ -37,7 +37,7 @@ jobs:
   # 1. Backend: Python / pytest
   # ────────────────────────────────────────────────
   backend:
-    name: Legacy Backend (Python 3.12)
+    name: Backend Checks (Python 3.12)
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -89,6 +89,15 @@ jobs:
             --cov-report=term-missing \
             -q
 
+      - name: Run isolated vNext contract tests
+        run: |
+          python -m pytest \
+            tests/vnext \
+            --confcutdir=tests/vnext \
+            -o addopts='' \
+            --tb=short \
+            -q
+
   # ────────────────────────────────────────────────
   # 2. Frontend: Node / Jest
   # ────────────────────────────────────────────────
@@ -127,7 +136,7 @@ jobs:
   # 3. Summary gate — all jobs must pass
   # ────────────────────────────────────────────────
   ci-success:
-    name: Legacy Characterization Passed
+    name: Repository Checks Passed
     needs: [backend, frontend]
     runs-on: ubuntu-latest
     timeout-minutes: 5
